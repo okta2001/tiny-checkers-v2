@@ -83,11 +83,10 @@ def ap(b,m):
  return c
 N=0;TT={};HI={};KL=[0]*64;BUD=30000
 class X(Exception):pass
-def S(b,s,d,a,be,q,pl,qu):
+def S(b,s,d,a,be,q,pl):
  global N;N+=1
  if N>BUD:raise X
- if qu>=40:return 0
- K=(tuple(b),s,qu);E=TT.get(K)
+ K=(tuple(b),s);E=TT.get(K)
  if E and E[0]>=d:
   if E[2]==0:return E[1]
   if E[2]==1 and E[1]>=be:return E[1]
@@ -105,7 +104,7 @@ def S(b,s,d,a,be,q,pl,qu):
   if E and E[3] in ms:ms.remove(E[3]);ms.insert(0,E[3])
  ao=a;bst=-10001;bm=ms[0];fh=0
  for m in ms:
-  v=-S(ap(b,m),-s,d-1,-be,-a,q+1 if d<=0 else 0,pl+1,0 if abs(m[1]-m[0])>9 else qu+1)
+  v=-S(ap(b,m),-s,d-1,-be,-a,q+1 if d<=0 else 0,pl+1)
   if v>bst:bst=v;bm=m
   if v>a:a=v
   if a>=be:fh=1;break
@@ -114,7 +113,7 @@ def S(b,s,d,a,be,q,pl,qu):
   if len(TT)>100000:TT.clear()
   TT[K]=(d,bst,1 if fh else(2 if bst<=ao else 0),bm)
  return bst
-def choose(b,s,legal,qu):
+def choose(b,s,legal):
  global N
  if len(legal)==1:return legal[0]
  ms=[tuple(sq(m[i:i+2]) for i in range(0,len(m),2)) for m in legal]
@@ -122,7 +121,7 @@ def choose(b,s,legal,qu):
  for d in(2,4,6,8,10,12,14,16):
   try:
    ms.sort(key=lambda m:sc[m],reverse=True);ns={}
-   for m in ms:ns[m]=-S(ap(b,m),-s,d-1,-10001,10001,0,1,qu)
+   for m in ms:ns[m]=-S(ap(b,m),-s,d-1,-10001,10001,0,1)
    sc=ns;best=max(ms,key=lambda m:sc[m])
   except X:break
  return"".join(nm(i) for i in best)
@@ -130,6 +129,6 @@ while True:
  g=P("/game",{})
  if g["status"]=="done":break
  while g["status"]=="your_move":
-  p=g["position"].split();b=parse(p[0]);s=1 if p[1]=="b" else-1
-  g=P("/move",{"game":g["game"],"move":choose(b,s,g["legal_moves"],int(p[2]))})
+  b=parse(g["position"]);s=1 if g["position"].split()[1]=="b" else-1
+  g=P("/move",{"game":g["game"],"move":choose(b,s,g["legal_moves"])})
  print("game",g["game"],g.get("outcome"),file=sys.stderr)
