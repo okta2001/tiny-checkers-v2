@@ -83,7 +83,7 @@ def ap(b,m):
  return c
 N=0;TT={};HI={};KL=[0]*64;BUD=30000
 class X(Exception):pass
-def S(b,s,d,a,be,pl,qu):
+def S(b,s,d,a,be,q,pl,qu):
  global N;N+=1
  if N>BUD:raise X
  if qu>=40:return 0
@@ -96,7 +96,7 @@ def S(b,s,d,a,be,pl,qu):
  if not ms:return pl-10000
  if d<=0:
   cp=[m for m in ms if abs(m[1]-m[0])>9]
-  if not cp:return s*ev(b)+4
+  if not cp or q>7:return s*ev(b)+4
   ms=cp;ms.sort(key=lambda m:(-len(m),-abs(b[(m[0]+m[1])//2])))
  else:
   ms.sort(key=lambda m:(-len(m),-abs(b[(m[0]+m[1])//2]),-HI.get(m,0)))
@@ -105,7 +105,7 @@ def S(b,s,d,a,be,pl,qu):
   if E and E[3] in ms:ms.remove(E[3]);ms.insert(0,E[3])
  ao=a;bst=-10001;bm=ms[0];fh=0
  for m in ms:
-  v=-S(ap(b,m),-s,d-1,-be,-a,pl+1,0 if abs(m[1]-m[0])>9 else qu+1)
+  v=-S(ap(b,m),-s,d-1,-be,-a,q+1 if d<=0 else 0,pl+1,0 if abs(m[1]-m[0])>9 else qu+1)
   if v>bst:bst=v;bm=m
   if v>a:a=v
   if a>=be:fh=1;break
@@ -122,7 +122,7 @@ def choose(b,s,legal,qu):
  for d in(2,4,6,8,10,12,14,16):
   try:
    ms.sort(key=lambda m:sc[m],reverse=True);ns={}
-   for m in ms:ns[m]=-S(ap(b,m),-s,d-1,-10001,10001,1,qu)
+   for m in ms:ns[m]=-S(ap(b,m),-s,d-1,-10001,10001,0,1,qu)
    sc=ns;best=max(ms,key=lambda m:sc[m])
   except X:break
  return"".join(nm(i) for i in best)
